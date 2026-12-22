@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { safeRedirectPath } from "@/lib/security/redirect";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 function LoginFormInner() {
@@ -71,9 +72,7 @@ function LoginFormInner() {
       }
 
       const next = searchParams?.get("next") || serverData.redirect || "/";
-      const safeNext =
-        next.startsWith("/") && !next.startsWith("//") ? next : "/";
-      router.push(safeNext);
+      router.push(safeRedirectPath(next));
       router.refresh();
     } finally {
       setLoading(false);
