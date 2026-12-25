@@ -86,7 +86,7 @@ primary button and two sections legitimately shows three gold marks — one per 
 | JetBrains Mono      | Chunk IDs, JSON, `<pre>` — _documented exception_ | 400           |
 
 Georgia is a system font and needs no loader; it is declared as `--font-serif`. DM Sans is loaded in
-`app/layout.tsx` via `next/font/google`. **Georgia is never bold** — the display classes pin
+`app/layout.tsx` via `next/font/local`. **Georgia is never bold** — the display classes pin
 `font-weight: 400`.
 
 ### The Kerning Rule
