@@ -17,6 +17,15 @@ const loginSchema = z.object({
 export async function POST(request: NextRequest) {
   const ipAddress = getClientIp(request);
 
+  // Login CSRF: a cross-site HTML form can post a text/plain body that parses
+  // as JSON, which would sign the victim in to the attacker's account. Forms
+  // cannot send application/json, and a cross-origin fetch that does needs a
+  // CORS preflight this app never approves.
+  const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  }
+
   const parsed = loginSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
