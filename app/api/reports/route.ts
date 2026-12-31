@@ -68,10 +68,9 @@ export async function POST(request: NextRequest) {
   const allDocIds = [...new Set(citations.map((c) => c.documentId))];
 
   // Defense-in-depth: verify that all cited documents are accessible to the
-  // requesting user.  The citations column is server-written at query time so
-  // the normal flow is safe, but a future data-import path or an RLS
-  // misconfiguration could allow an attacker to inject arbitrary chunk IDs and
-  // exfiltrate content from documents they never legitimately accessed.
+  // requesting user.  The citations column is NOT trustworthy: RLS lets users
+  // insert and update their own query_history rows through PostgREST, so both
+  // documentId and chunkId may be forged.
   // listAccessibleDocumentIds returns [] for admins (all docs allowed).
   let uniqueDocIds: string[];
   if (authResult.user.role === "admin") {
@@ -82,7 +81,9 @@ export async function POST(request: NextRequest) {
     uniqueDocIds = allDocIds.filter((id) => accessibleSet.has(id));
   }
 
-  // Keep only chunk IDs whose parent document passed the access check above.
+  // Keep only chunk IDs whose claimed document passed the access check above.
+  // The claim itself may be false, so the chunk query below also filters by the
+  // chunk's real document_id.
   const accessibleDocSet = new Set(uniqueDocIds);
   const chunkIds = citations
     .filter((c) => accessibleDocSet.has(c.documentId))
@@ -91,7 +92,11 @@ export async function POST(request: NextRequest) {
   // Fetch chunks and document titles in parallel (independent queries).
   const [chunkResult, docResult] = await Promise.all([
     chunkIds.length > 0
-      ? supabase.from("document_chunks").select("id, document_id, page_number, section_title, content").in("id", chunkIds)
+      ? supabase
+          .from("document_chunks")
+          .select("id, document_id, page_number, section_title, content")
+          .in("id", chunkIds)
+          .in("document_id", uniqueDocIds)
       : Promise.resolve({ data: null }),
     uniqueDocIds.length > 0
       ? supabase.from("documents").select("id, title").in("id", uniqueDocIds)
