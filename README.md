@@ -2315,8 +2315,7 @@ A `rag-query` trace nests the full pipeline:
 rag-query                         input = user query, output = final answer
 ├─ route-query                    which expansion strategy ran, and why
 │  ├─ decompose-query             ┐ generations: model, tokens, cost
-│  ├─ generate-query-variations   │ (only the ones the router actually used)
-│  ├─ generate-hypothetical-document ┘
+│  ├─ generate-query-variations   ┘ (only the ones the router actually used)
 │  └─ retrieve-candidates         once per branch; reports cache hits
 │     ├─ embed-query              embedding: model + token usage
 │     ├─ search-vector            retriever
