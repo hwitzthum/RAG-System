@@ -199,7 +199,7 @@ Reliability requirements:
 - vector top-N
 - keyword top-N
 - fuse with Reciprocal Rank Fusion
-6. rerank top 20
+6. rerank top 100
 7. select best 5-8 chunks
 8. write cache entry
 9. generate answer constrained to retrieved evidence
